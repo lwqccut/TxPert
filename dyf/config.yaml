@@ -1,0 +1,35 @@
+seed: 17
+
+# Reuse the existing TxPert cache and official perturbation splits.
+data:
+  task_type: K562_single_cell_line
+  batch_size: 8
+  match_cntr: true
+  avg_cntr: true
+  obsm_key: raw
+  train_cell_types: null
+  val_cell_type: null
+  test_cell_type: null
+  suppress_cell_type_validation: false
+  download_if_missing: true
+  zenodo_record: "15420279"
+
+model:
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  n_latents: 32
+  dropout: 0.1
+
+training:
+  epochs: 40
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  cosine_weight: 0.1
+  response_l1_weight: 0.00001
+  transition_weight: 0.0001
+  patience: 8
+  num_workers: 0
+  output_dir: dyf/outputs
+  device: auto
