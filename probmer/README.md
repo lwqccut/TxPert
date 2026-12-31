@@ -28,7 +28,9 @@ measured), STRING neighbors (if measured), and genes with the largest control
 variance. Only control expression and graph topology are used to construct
 this fixed pool. Every layer permits attention among all pool members, so
 connections need not exist in STRING. This version learns layer-specific soft
-propagation weights within the pool. It does not expand the pool between layers.
+propagation weights within the pool. The first layer reads the perturbation
+seed. Later gene-token queries read only gene tokens, requiring propagation
+through previous gene states. The pool does not expand between layers.
 
 The matched-control mean follows the main trajectory. Each of K actual
 matched controls follows paired trajectories through the same Transformer,

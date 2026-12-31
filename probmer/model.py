@@ -80,12 +80,17 @@ class ProbMer(nn.Module):
         neg = self._tokens(cells, flat_ids,
                            null_seed[:, None].expand(-1, k, -1).reshape(batch * k, -1))
         layers = []
-        for block, gate in zip(self.blocks, self.var_gate):
-            # Both controls and downstream genes can exchange information.
-            # The seed is the sole perturbation-specific input to the branch.
-            main = block(main, None)
-            pos = block(pos, None)
-            neg = block(neg, None)
+        for layer_no, (block, gate) in enumerate(zip(self.blocks, self.var_gate)):
+            # After the first layer, gene queries cannot read the seed
+            # directly. Its signal travels through previous gene states.
+            mask = None
+            if layer_no:
+                size = ids.size(1) + 1
+                mask = torch.zeros(size, size, dtype=torch.bool, device=x.device)
+                mask[1:, 0] = True
+            main = block(main, mask)
+            pos = block(pos, mask)
+            neg = block(neg, mask)
             response = (pos - neg).reshape(batch, k, ids.size(1) + 1, -1)
             mean = (weights[:, :, None, None] * response).sum(1)
             variance = (weights[:, :, None, None] *
